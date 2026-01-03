@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokémon Emulador</title>
+    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto Mono', monospace;
+            background-color: #1a0a2e;
+            background-image: 
+                radial-gradient(circle at 25% 30%, #2d1b4e 0%, transparent 40%),
+                radial-gradient(circle at 75% 70%, #1a0a2e 0%, transparent 40%);
+            color: #f8b4d9;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 3rem 1rem;
+            border-bottom: 2px solid #ec4899;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #f9a8d4;
+            text-shadow: 0 0 10px #ec4899, 0 0 20px #ec4899, 0 0 30px #db2777;
+            margin-bottom: 1rem;
+            letter-spacing: 0.1em;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #ec4899, 0 0 20px #ec4899, 0 0 30px #db2777; }
+            to { text-shadow: 0 0 15px #ec4899, 0 0 30px #db2777, 0 0 45px #be185d; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .alert {
+            background: rgba(236, 72, 153, 0.1);
+            border: 2px solid #ec4899;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .alert-title {
+            color: #ec4899;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .netplay-panel {
+            background: rgba(26, 10, 46, 0.9);
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border: 2px solid #ec489950;
+        }
+
+        .netplay-panel h2 {
+            color: #c084fc;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .netplay-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.8rem;
+            background: rgba(26, 10, 46, 0.7);
+            border: 2px solid #ec4899;
+            color: #f8b4d9;
+            border-radius: 8px;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 1rem;
+        }
+
+        .netplay-input:focus {
+            outline: none;
+            border-color: #c084fc;
+            box-shadow: 0 0 15px #ec489980;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            background-color: rgba(192, 132, 252, 0.1);
+            border: 2px solid #c084fc;
+            border-radius: 8px;
+            color: #c084fc;
+            font-family: 'Roboto Mono', monospace;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .btn:hover {
+            background-color: #c084fc;
+            color: #1a0a2e;
+            box-shadow: 0 0 15px #c084fc;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            background-color: rgba(236, 72, 153, 0.1);
+            border-color: #ec4899;
+            color: #ec4899;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #ec4899;
+            color: #1a0a2e;
+            box-shadow: 0 0 15px #ec4899;
+        }
+
+        #status {
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            border-left: 4px solid #ec4899;
+            color: #f8b4d9;
+            margin-top: 1rem;
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 900px;
+            height: 600px;
+            margin: 2rem auto;
+            background: #000;
+            border: 3px solid #ec4899;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #game {
+            width: 100%;
+            height: 100%;
+        }
+
+        .instructions {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #ec489920;
+            margin-top: 1.5rem;
+        }
+
+        .instructions h3 {
+            color: #c084fc;
+            margin-bottom: 1rem;
+        }
+
+        .instructions ol {
+            padding-left: 1.5rem;
+            line-height: 2;
+        }
+
+        .instructions li {
+            margin-bottom: 0.5rem;
+        }
+
+        .warning {
+            background: rgba(255, 152, 0, 0.1);
+            border: 2px solid #ff9800;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            color: #ffb74d;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .input-group { flex-direction: column; }
+            #game-container { height: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>POKÉMON EMULADOR</h1>
+</header>
+
+<main class="container">
+    <div class="alert">
+
+    <section class="netplay-panel">
+        <h2>🎮 Demo con EmulatorJS (Solo Local)</h2>
+        
+        <div class="input-group">
+            <input type="file" id="romFile" class="netplay-input" accept=".gba" style="flex: 2;">
+            <button id="btnLoad" class="btn btn-primary">Cargar ROM</button>
+        </div>
+
+        <div id="status">
+            <strong>Estado:</strong> Esperando que cargues tu archivo ROM de Pokémon(.gba)
+        </div>
+
+        <div class="instructions">
+            <h3>📖 Instrucciones</h3>
+            <ol>
+                <li>Descarga Pokémon Quetzal en formato .gba</li>
+                <li>Haz clic en "Elegir archivo" y selecciona tu ROM</li>
+                <li>Haz clic en "Cargar ROM" para iniciar el emulador</li>
+                <li>El juego se ejecutará localmente en tu navegador</li>
+            </ol>
+            </div>
+        </div>
+    </section>
+
+    <div id="game-container" style="display: none;">
+        <div id="game"></div>
+    </div>
+</main>
+
+<script>
+    const btnLoad = document.getElementById('btnLoad');
+    const romFile = document.getElementById('romFile');
+    const status = document.getElementById('status');
+    const gameContainer = document.getElementById('game-container');
+
+    btnLoad.addEventListener('click', () => {
+        const file = romFile.files[0];
+        
+        if (!file) {
+            alert('Por favor, selecciona un archivo ROM primero.');
+            return;
+        }
+
+        if (!file.name.endsWith('.gba')) {
+            alert('Por favor, selecciona un archivo .gba válido.');
+            return;
+        }
+
+        status.innerHTML = '<strong>Estado:</strong> Cargando emulador...';
+        btnLoad.disabled = true;
+
+        // Leer el archivo como URL
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const romData = e.target.result;
+            
+            // Configurar EmulatorJS
+            window.EJS_player = '#game';
+            window.EJS_core = 'gba';
+            window.EJS_gameUrl = romData;
+            window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+            
+            // Opciones del emulador
+            window.EJS_startOnLoaded = true;
+            window.EJS_biosUrl = '';
+            window.EJS_DEBUG_XX = false;
+            
+            // Mostrar el contenedor del juego
+            gameContainer.style.display = 'block';
+            status.innerHTML = '<strong>Estado:</strong> ✅ Emulador cargado - Jugando localmente';
+
+            // Cargar el script del emulador
+            const script = document.createElement('script');
+            script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+            document.body.appendChild(script);
+        };
+
+        reader.readAsDataURL(file);
+    });
+</script>
+
+</body>
+</html>
